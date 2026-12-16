@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - main
+      - TransformerLens
       - dev*
       - refactor*
     tags:
@@ -18,7 +18,7 @@ on:
       - "!.github/workflows/checks.yml"
   pull_request:
     branches:
-      - main
+      - TransformerLens
       - dev*
       - refactor*
     paths-ignore:
@@ -137,10 +137,10 @@ jobs:
     runs-on: macos-latest
     # Bounded so a stall costs 90 minutes of macOS runner time, not the 6-hour default.
     timeout-minutes: 90
-    # Only run on PRs merging to main or pushes directly to main
+    # Only run on PRs merging to TransformerLens or pushes directly to TransformerLens
     if: >
-      (github.event_name == 'pull_request' && github.base_ref == 'main') ||
-      (github.event_name == 'push' && github.ref == 'refs/heads/main')
+      (github.event_name == 'pull_request' && github.base_ref == 'TransformerLens') ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/TransformerLens')
     steps:
       - uses: actions/checkout@v4
       - name: Install uv
@@ -497,10 +497,10 @@ jobs:
 
   build-docs:
     # When running on a PR, this just checks we can build the docs without errors
-    # When running on merge to main, it builds the docs and then another job deploys them
+    # When running on merge to TransformerLens, it builds the docs and then another job deploys them
     name: 'Build Docs'
     runs-on: ubuntu-latest
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev') || contains(github.head_ref, 'docs')
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/TransformerLens' || github.ref == 'refs/heads/dev') || contains(github.head_ref, 'docs')
     needs: coverage-test
     steps:
       - uses: actions/checkout@v4
@@ -542,8 +542,8 @@ jobs:
   deploy-docs:
     name: Deploy Docs
     runs-on: ubuntu-latest
-    # Only run if merging a PR into main
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # Only run if merging a PR into TransformerLens
+    if: github.event_name == 'push' && github.ref == 'refs/heads/TransformerLens'
     needs: build-docs
     steps:
       - uses: actions/checkout@v4
